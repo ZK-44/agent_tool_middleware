@@ -1,0 +1,49 @@
+app_name: "Tool-Governance Middleware"
+environment: "development"
+log_level: "INFO"
+log_json: true
+
+main_llm:
+  provider: "rule"
+  model: "gpt-4o"
+
+cleaner_llm:
+  provider: "rule"
+  model: "gpt-4o-mini"
+
+judge_llm:
+  provider: "rule"
+  model: "gpt-4o-mini"
+
+embedding:
+  provider: "local_hash"
+  dimensions: 256
+
+registry:
+  db_path: ".data/registry.db"
+  risk_overrides:
+    execute_shell:
+      risk_tier: 2
+    send_email:
+      risk_tier: 2
+    write_draft:
+      risk_tier: 1
+      tier1_rule:
+        allowed_path_prefixes:
+          - "/tmp/"
+          - "./drafts/"
+        allowed_scopes:
+          - "workspace:drafts"
+        max_calls_per_minute: 20
+
+router:
+  top_k: 5
+  shuffle_candidates: true
+  consistency_votes: 1
+
+guardrail:
+  fail_closed_mode: "deny"
+  judge_timeout_seconds: 15.0
+  hitl_required_tools:
+    - "execute_shell"
+    - "transfer_funds"
